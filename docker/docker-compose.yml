@@ -1,0 +1,25 @@
+# Configuration lives in docker/.env (copy .env.example).
+#   docker compose up --build
+# The BAGEL sources are cloned from BAGEL_REPO_URL during the image build.
+# To pull fresh sources of the same ref: docker compose build --no-cache
+
+services:
+  bagel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_VERSION: "22"
+        PNPM_VERSION: "11"
+        BAGEL_REPO_URL: "${BAGEL_REPO_URL:?Set BAGEL_REPO_URL in docker/.env}"
+        BAGEL_REPO_REF: "${BAGEL_REPO_REF:-}"
+        REGENERATE_SAMPLE_BAG: "false"
+    image: bagel:local
+    container_name: bagel
+    environment:
+      # Port the BAGEL server listens on (inside the container).
+      BAGEL_PORT: "${BAGEL_PORT:-5173}"
+    ports:
+      # Host port == container port, so the URL is always http://localhost:${BAGEL_PORT}.
+      - "${BAGEL_PORT:-5173}:${BAGEL_PORT:-5173}"
+    restart: unless-stopped

@@ -9,11 +9,11 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        NODE_VERSION: "22"
-        PNPM_VERSION: "11"
+        NODE_VERSION: "${NODE_VERSION:-22}"
+        PNPM_VERSION: "${PNPM_VERSION:-11}"
         BAGEL_REPO_URL: "${BAGEL_REPO_URL:?Set BAGEL_REPO_URL in docker/.env}"
         BAGEL_REPO_REF: "${BAGEL_REPO_REF:-}"
-        REGENERATE_SAMPLE_BAG: "false"
+        REGENERATE_SAMPLE_BAG: "${REGENERATE_SAMPLE_BAG:-true}"
     image: bagel:local
     container_name: bagel
     environment:

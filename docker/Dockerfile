@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # BAGEL - ROS 2 bag viewer. The source is cloned from git at build time.
 
-ARG NODE_VERSION=22
+ARG NODE_VERSION
 
 # --- Stage 1: fetch sources -------------------------------------------------
 FROM node:${NODE_VERSION}-slim AS source
@@ -20,7 +20,7 @@ RUN test -n "${BAGEL_REPO_URL}" || { echo "BAGEL_REPO_URL is not set (see docker
 FROM node:${NODE_VERSION}-slim
 
 # pnpm is required (npm would break the lockfile); version is overridable.
-ARG PNPM_VERSION=11
+ARG PNPM_VERSION
 RUN npm install -g pnpm@${PNPM_VERSION}
 
 WORKDIR /app
@@ -33,12 +33,11 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 COPY --from=source /src/ ./
 
 # Optionally regenerate the bundled sample bag (REGENERATE_SAMPLE_BAG=true).
-ARG REGENERATE_SAMPLE_BAG=false
+ARG REGENERATE_SAMPLE_BAG
 RUN if [ "$REGENERATE_SAMPLE_BAG" = "true" ]; then node scripts/build-sample-bag.mjs; fi
 
-# Port the Vite dev server listens on inside the container.
-ENV BAGEL_PORT=5173
-EXPOSE 5173
+# The listening port is not set here: docker-compose passes BAGEL_PORT (from docker/.env)
+# at runtime, so changing it does not require rebuilding the image.
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD node -e "fetch('http://127.0.0.1:'+process.env.BAGEL_PORT).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
